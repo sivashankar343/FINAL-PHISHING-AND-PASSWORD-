@@ -1,28 +1,32 @@
 /**
- * Cryptographically Secure Password Generator.
- * Uses Web Crypto / Node CSPRNG with rejection sampling (no PRNG fallback, no modulo bias).
- * Does not store or transmit generated passwords.
+ * Cryptographically Secure Password Generator (Paper-Aligned Two-Level Rejection Sampler).
+ *
+ * Level 1: 32-bit word rejection sampling (< floor(2^32 / A) * A), max 4,096 random words.
+ * Level 2: Whole-candidate rejection if any selected class is missing, max 128 candidate attempts.
+ * Fails without insecure fallback if Web Crypto is unavailable or resource caps are reached.
  */
 
 export const CHARSETS = {
     uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
     lowercase: 'abcdefghijklmnopqrstuvwxyz',
     numbers: '0123456789',
-    symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?~',
+    symbols: '!@#$%^&*()-_=+[]{}:;,.', // 22 symbols (total 4-class alphabet A = 84)
 };
 
 const AMBIGUOUS_CHARS = new Set(['0', 'O', '1', 'l', 'I']);
 
-export const MIN_PASSWORD_LENGTH = 4;
-export const MAX_PASSWORD_LENGTH = 128;
+export const MIN_PASSWORD_LENGTH = 16;
+export const MAX_PASSWORD_LENGTH = 64;
+export const MAX_CANDIDATE_ATTEMPTS = 128;
+export const MAX_RANDOM_WORDS = 4096;
 
 /**
- * Return a cryptographically secure random integer in [0, maxExclusive).
- * Uses 32-bit rejection sampling to eliminate modulo bias.
+ * Return a cryptographically secure random integer in [0, maxExclusive) using 32-bit rejection sampling.
  * @param {number} maxExclusive
+ * @param {{ wordsUsed: number, maxWords: number }} [budget]
  * @returns {number}
  */
-export function secureRandomInt(maxExclusive) {
+export function secureRandomInt(maxExclusive, budget = null) {
     if (!Number.isInteger(maxExclusive) || maxExclusive <= 0 || maxExclusive > 0x100000000) {
         throw new RangeError('maxExclusive must be a positive integer <= 2^32.');
     }
@@ -37,28 +41,16 @@ export function secureRandomInt(maxExclusive) {
     const limit = Math.floor(maxUint32 / maxExclusive) * maxExclusive;
     const buf = new Uint32Array(1);
 
-    // Rejection sampling loop
     while (true) {
+        if (budget && budget.wordsUsed >= budget.maxWords) {
+            throw new Error(`Random-word budget exhausted (${budget.maxWords} words).`);
+        }
         cryptoObj.getRandomValues(buf);
+        if (budget) budget.wordsUsed += 1;
         if (buf[0] < limit) {
             return buf[0] % maxExclusive;
         }
     }
-}
-
-/**
- * In-place Fisher-Yates shuffle using CSPRNG rejection sampling.
- * @template T
- * @param {T[]} items
- * @returns {T[]}
- */
-export function secureShuffle(items) {
-    const arr = [...items];
-    for (let i = arr.length - 1; i > 0; i--) {
-        const j = secureRandomInt(i + 1);
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
 }
 
 function filterAmbiguous(str, excludeAmbiguous) {
@@ -81,10 +73,10 @@ export function validateGeneratorOptions(options = {}) {
 
     const excludeAmbiguous = Boolean(options.excludeAmbiguous);
     const activePools = [];
-    if (options.uppercase) activePools.push({ key: 'uppercase', chars: filterAmbiguous(CHARSETS.uppercase, excludeAmbiguous) });
-    if (options.lowercase) activePools.push({ key: 'lowercase', chars: filterAmbiguous(CHARSETS.lowercase, excludeAmbiguous) });
-    if (options.numbers) activePools.push({ key: 'numbers', chars: filterAmbiguous(CHARSETS.numbers, excludeAmbiguous) });
-    if (options.symbols) activePools.push({ key: 'symbols', chars: filterAmbiguous(CHARSETS.symbols, excludeAmbiguous) });
+    if (options.uppercase) activePools.push({ key: 'uppercase', chars: filterAmbiguous(CHARSETS.uppercase, excludeAmbiguous), set: null });
+    if (options.lowercase) activePools.push({ key: 'lowercase', chars: filterAmbiguous(CHARSETS.lowercase, excludeAmbiguous), set: null });
+    if (options.numbers) activePools.push({ key: 'numbers', chars: filterAmbiguous(CHARSETS.numbers, excludeAmbiguous), set: null });
+    if (options.symbols) activePools.push({ key: 'symbols', chars: filterAmbiguous(CHARSETS.symbols, excludeAmbiguous), set: null });
 
     if (activePools.length === 0) {
         return {
@@ -93,11 +85,8 @@ export function validateGeneratorOptions(options = {}) {
         };
     }
 
-    if (length < activePools.length) {
-        return {
-            valid: false,
-            error: `Password length (${length}) cannot be smaller than the number of selected required classes (${activePools.length}).`,
-        };
+    for (const pool of activePools) {
+        pool.set = new Set(pool.chars);
     }
 
     const combinedPool = activePools.map((p) => p.chars).join('');
@@ -154,7 +143,7 @@ export function findPersonalDataOverlap(password, personalData = {}) {
 }
 
 /**
- * Estimate password strength and entropy with explicit assumptions.
+ * Estimate password strength and theoretical policy-space entropy with explicit assumptions.
  * @param {string} password
  * @param {number} [poolSize]
  */
@@ -201,13 +190,14 @@ export function estimatePasswordStrength(password, poolSize = null) {
         level,
         label,
         assumptions:
-            `Assumes uniform independent selection from a ${effectivePool}-character pool using CSPRNG. ` +
-            'Theoretical policy space and real generator entropy differ when class-guarantee constraints or human patterns apply.',
+            `Assumes uniform independent selection from an ${effectivePool}-character pool using Web Crypto rejection sampling. ` +
+            'Theoretical log2 space size is not measured human guessability.',
     };
 }
 
 /**
- * Generate a cryptographically secure password satisfying all selected character classes.
+ * Generate a password using paper-aligned two-level rejection sampling
+ * (128-candidate cap, 4,096-word cap, whole-candidate class-membership rejection).
  * @param {object} options
  */
 export function generatePassword(options = {}) {
@@ -218,29 +208,42 @@ export function generatePassword(options = {}) {
 
     const { length, activePools, combinedPool } = validation;
     const personalData = options.personalData || null;
-    const maxAttempts = 12;
+    const budget = { wordsUsed: 0, maxWords: MAX_RANDOM_WORDS };
 
-    let finalPassword = '';
+    let candidatesTried = 0;
+    let finalPassword = null;
     let overlapWarnings = [];
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        const chars = [];
+    try {
+        while (candidatesTried < MAX_CANDIDATE_ATTEMPTS) {
+            candidatesTried += 1;
+            const chars = new Array(length);
+            for (let i = 0; i < length; i++) {
+                chars[i] = combinedPool[secureRandomInt(combinedPool.length, budget)];
+            }
 
-        // Guarantee one character from each enabled class using CSPRNG
-        for (const pool of activePools) {
-            chars.push(pool.chars[secureRandomInt(pool.chars.length)]);
+            // Whole-candidate rejection: every selected class must appear at least once
+            const meetsAllClasses = activePools.every((pool) => chars.some((ch) => pool.set.has(ch)));
+            if (!meetsAllClasses) continue;
+
+            const candidate = chars.join('');
+            if (personalData) {
+                overlapWarnings = findPersonalDataOverlap(candidate, personalData);
+                if (overlapWarnings.length > 0) continue;
+            }
+
+            finalPassword = candidate;
+            break;
         }
+    } catch (err) {
+        return { success: false, error: err.message };
+    }
 
-        // Fill remaining positions uniformly from the combined pool
-        for (let i = chars.length; i < length; i++) {
-            chars.push(combinedPool[secureRandomInt(combinedPool.length)]);
-        }
-
-        finalPassword = secureShuffle(chars).join('');
-
-        if (!personalData) break;
-        overlapWarnings = findPersonalDataOverlap(finalPassword, personalData);
-        if (overlapWarnings.length === 0) break;
+    if (!finalPassword) {
+        return {
+            success: false,
+            error: `Could not satisfy policy within ${MAX_CANDIDATE_ATTEMPTS} candidates / ${MAX_RANDOM_WORDS} random words.`,
+        };
     }
 
     const strength = estimatePasswordStrength(finalPassword, combinedPool.length);
@@ -250,6 +253,8 @@ export function generatePassword(options = {}) {
         password: finalPassword,
         length: finalPassword.length,
         poolSize: combinedPool.length,
+        candidatesTried,
+        wordsUsed: budget.wordsUsed,
         enabledClasses: activePools.map((p) => p.key),
         overlapWarnings,
         strength,

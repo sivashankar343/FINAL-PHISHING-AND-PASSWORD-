@@ -40,12 +40,14 @@ test('generates password of exact requested length with all enabled classes', ()
 });
 
 test('rejects invalid lengths and empty class selection', () => {
-    assert.equal(generatePassword({ length: 3, uppercase: true }).success, false);
-    assert.equal(generatePassword({ length: 12 }).success, false);
+    assert.equal(generatePassword({ length: 15, uppercase: true }).success, false);
+    assert.equal(generatePassword({ length: 65, uppercase: true }).success, false);
+    assert.equal(generatePassword({ length: 16 }).success, false);
     assert.equal(
-        generatePassword({ length: 4, uppercase: true, lowercase: true, numbers: true, symbols: true }).success,
+        generatePassword({ length: 16, uppercase: true, lowercase: true, numbers: true, symbols: true }).success,
         true
     );
+    assert.equal(CHARSETS.symbols.length, 22);
 });
 
 test('secureRandomInt stays within bounds [0, maxExclusive)', () => {

@@ -53,15 +53,15 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label for="minLen" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Min Length</label>
-                        <input id="minLen" type="number" min="1" max="256" value="8" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input id="minLen" type="number" min="16" max="64" value="16" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div>
                         <label for="maxLen" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Max Length</label>
-                        <input id="maxLen" type="number" min="1" max="256" value="12" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input id="maxLen" type="number" min="16" max="64" value="64" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div>
                         <label for="symSize" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Symbol Count</label>
-                        <input id="symSize" type="number" min="1" max="100" value="32" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input id="symSize" type="number" min="1" max="100" value="22" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                 </div>
 
@@ -81,7 +81,7 @@
                             <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqU" checked class="accent-emerald-500"> Require Upper</label>
                             <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqL" checked class="accent-emerald-500"> Require Lower</label>
                             <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqN" checked class="accent-emerald-500"> Require Number</label>
-                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqS" class="accent-emerald-500"> Require Symbol</label>
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqS" checked class="accent-emerald-500"> Require Symbol</label>
                         </div>
                     </div>
                 </div>

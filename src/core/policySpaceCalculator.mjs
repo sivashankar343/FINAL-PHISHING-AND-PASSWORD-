@@ -12,8 +12,11 @@ export const DEFAULT_CLASS_SIZES = {
     uppercase: 26,
     lowercase: 26,
     numbers: 10,
-    symbols: 32,
+    symbols: 22,
 };
+
+export const PAPER_MIN_LENGTH = 16;
+export const PAPER_MAX_LENGTH = 64;
 
 /**
  * Exact integer exponentiation using BigInt.

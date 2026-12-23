@@ -2,11 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inspectUrl, parseAndValidateUrl } from '../src/core/urlInspector.mjs';
 
-test('rejects empty, whitespace, and malformed URLs', () => {
-    for (const bad of ['', '   ', 'https://exa mple.com', 'http://']) {
+test('rejects empty, whitespace, backslash, missing scheme, and malformed URLs', () => {
+    for (const bad of ['', '   ', 'https://exa mple.com', 'https://example.com\\path', 'example.com', 'http://']) {
         const res = inspectUrl(bad);
         assert.equal(res.valid, false);
     }
+});
+
+test('authority @ is flagged while @ in query/path is not authority userinfo', () => {
+    const authRes = inspectUrl('https://user:pass@example.com/path?q=1');
+    assert.equal(authRes.valid, true);
+    assert.equal(authRes.indicators.some((i) => i.category === 'authority'), true);
+    // Data minimization: path, query, userinfo omitted from returned record
+    assert.equal(authRes.normalizedUrl.includes('user'), false);
+    assert.equal(authRes.normalizedUrl.includes('pass'), false);
+    assert.equal(authRes.normalizedUrl.includes('path'), false);
+
+    const queryRes = inspectUrl('https://example.com/profile?email=a@b.com');
+    assert.equal(queryRes.valid, true);
+    assert.equal(queryRes.indicators.some((i) => i.category === 'authority'), false);
 });
 
 test('regression: microsoft.com must NOT falsely trigger t.co URL shortener', () => {

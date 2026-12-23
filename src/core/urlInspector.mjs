@@ -38,60 +38,60 @@ export const BRAND_TARGETS = {
 const DANGEROUS_SCHEMES = new Set(['javascript:', 'data:', 'vbscript:', 'file:', 'blob:']);
 const ALLOWED_WEB_SCHEMES = new Set(['http:', 'https:']);
 
+export const MAX_URL_LENGTH = 4096;
+
 /**
- * Parse and validate a URL string without silently masking dangerous schemes.
+ * Parse and validate a URL string per paper Section III-A:
+ * - 1–4,096 characters
+ * - Rejects whitespace, control characters, and backslashes before parsing
+ * - Requires explicit http:// or https:// scheme and nonempty authority
  * @param {string} rawInput
- * @returns {{ valid: boolean, normalizedUrl: string | null, url: URL | null, assumedScheme: boolean, error: string | null }}
  */
 export function parseAndValidateUrl(rawInput) {
     if (typeof rawInput !== 'string') {
-        return { valid: false, normalizedUrl: null, url: null, assumedScheme: false, error: 'URL input must be a string.' };
+        return { valid: false, status: 'INVALID', normalizedUrl: null, url: null, error: 'URL input must be a string.' };
     }
     const trimmed = rawInput.trim();
-    if (!trimmed) {
-        return { valid: false, normalizedUrl: null, url: null, assumedScheme: false, error: 'Please enter a URL to inspect.' };
+    if (!trimmed || trimmed.length > MAX_URL_LENGTH) {
+        return { valid: false, status: 'INVALID', normalizedUrl: null, url: null, error: `URL must be between 1 and ${MAX_URL_LENGTH} characters.` };
     }
     // eslint-disable-next-line no-control-regex
-    if (/[\x00-\x1F\x7F\s]/.test(trimmed)) {
-        return { valid: false, normalizedUrl: null, url: null, assumedScheme: false, error: 'URL contains whitespace or control characters.' };
+    if (/[\x00-\x1F\x7F\s\\]/.test(trimmed)) {
+        return { valid: false, status: 'INVALID', normalizedUrl: null, url: null, error: 'URL must not contain whitespace, control characters, or backslashes.' };
     }
 
     const schemeMatch = trimmed.match(/^([a-zA-Z][a-zA-Z0-9+.-]*:)/);
-    let candidate = trimmed;
-    let assumedScheme = false;
-
     if (!schemeMatch) {
-        candidate = `https://${trimmed}`;
-        assumedScheme = true;
+        return { valid: false, status: 'INVALID', normalizedUrl: null, url: null, error: 'URL must include an explicit http:// or https:// scheme.' };
     }
 
     let parsed;
     try {
-        parsed = new URL(candidate);
+        parsed = new URL(trimmed);
     } catch {
-        return { valid: false, normalizedUrl: null, url: null, assumedScheme, error: 'Malformed URL structure.' };
+        return { valid: false, status: 'INVALID', normalizedUrl: null, url: null, error: 'Malformed URL structure.' };
     }
 
     const protocol = parsed.protocol.toLowerCase();
-    if (DANGEROUS_SCHEMES.has(protocol)) {
+    if (DANGEROUS_SCHEMES.has(protocol) || !ALLOWED_WEB_SCHEMES.has(protocol)) {
         return {
             valid: true,
-            normalizedUrl: parsed.href,
+            status: 'UNSUPPORTED_SCHEME',
+            normalizedUrl: `${protocol}//`,
             url: parsed,
-            assumedScheme: false,
             error: null,
         };
     }
 
     if (!parsed.hostname) {
-        return { valid: false, normalizedUrl: null, url: null, assumedScheme, error: 'URL is missing a hostname.' };
+        return { valid: false, status: 'INVALID', normalizedUrl: null, url: null, error: 'URL is missing a nonempty authority/hostname.' };
     }
 
     return {
         valid: true,
-        normalizedUrl: parsed.href,
+        status: 'ANALYZED',
+        normalizedUrl: `${protocol}//${parsed.hostname}${parsed.port ? ':' + parsed.port : ''}`,
         url: parsed,
-        assumedScheme,
         error: null,
     };
 }
@@ -151,9 +151,7 @@ export function inspectUrl(rawInput) {
             'info',
             'protocol',
             'HTTPS Scheme Specified',
-            parsedResult.assumedScheme
-                ? 'No scheme was provided; inspected assuming https://. Certificate validity is not verified offline.'
-                : 'Uses https:// scheme. Note: HTTPS alone does not prove a site is benign or trustworthy.',
+            'Uses https:// scheme. Note: HTTPS alone does not prove a site is benign or trustworthy.',
             0
         );
     }
@@ -163,13 +161,14 @@ export function inspectUrl(rawInput) {
     const hostname = domainInfo.hostname;
     const registrableDomain = domainInfo.registrableDomain || hostname;
 
-    // 3. Userinfo / @ Symbol Obfuscation
-    if (url.username || url.password || rawInput.includes('@')) {
+    // 3. Userinfo / @ Symbol in Authority (detects even empty @ before host; ignores @ in path/query/fragment)
+    const authorityPart = rawInput.split('://')[1]?.split(/[/?#]/)[0] || '';
+    if (url.username || url.password || authorityPart.includes('@')) {
         addIndicator(
             'danger',
             'authority',
             'Userinfo (@) in Authority',
-            'Contains "@" credentials/userinfo syntax, which can mislead readers about the actual destination host.',
+            'Authority contains "@" user-information syntax, which can mislead readers about the actual destination host.',
             25
         );
     }
@@ -354,10 +353,11 @@ export function inspectUrl(rawInput) {
             'Strong structural phishing/obfuscation indicators detected. Do not enter credentials or download files without independent verification.';
     }
 
+    // Data-minimized returned record (omits path, query, fragment, and userinfo values per Section III-A)
     return {
         valid: true,
-        input: rawInput,
-        normalizedUrl: url.href,
+        status: parsedResult.status,
+        normalizedUrl: parsedResult.normalizedUrl,
         components: {
             protocol,
             hostname,
@@ -365,8 +365,6 @@ export function inspectUrl(rawInput) {
             subdomains: domainInfo.subdomains,
             tld: domainInfo.tld,
             port: url.port || (protocol === 'https:' ? '443 (default)' : protocol === 'http:' ? '80 (default)' : 'none'),
-            path: url.pathname,
-            query: url.search,
             unicodeHost: domainInfo.idnInfo.unicode,
             hasPunycode: domainInfo.idnInfo.hasPunycode,
             isIp: domainInfo.ipInfo.isIp,
@@ -377,9 +375,10 @@ export function inspectUrl(rawInput) {
         summary,
         verificationStatus: {
             verifiedSafe: false,
+            verdict: 'UNVERIFIED',
             mode: 'local-structural-only',
             disclaimer:
-                'Local structural inspection only. No live DNS, WHOIS, TLS certificate, or threat-intelligence lookup was performed.',
+                'UNVERIFIED: Local structural inspection only. Path, query, fragment, and userinfo values are omitted from this record.',
         },
         indicators,
     };
