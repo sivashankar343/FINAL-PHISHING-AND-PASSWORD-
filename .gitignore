@@ -1,0 +1,16 @@
+# Environment & local databases (never commit)
+.env
+users.db
+users.db-wal
+users.db-shm
+
+# Dependencies & caches
+node_modules/
+__pycache__/
+*.pyc
+
+# Local backups & IDE
+_backup_original/
+.vscode/
+.DS_Store
+Thumbs.db

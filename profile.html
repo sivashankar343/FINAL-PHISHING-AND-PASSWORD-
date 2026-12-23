@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile &amp; History - PhishGuard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="min-h-screen font-['Inter'] text-slate-100 antialiased">
+
+    <header class="pg-nav">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <a href="/index.html" class="flex items-center gap-2.5 no-underline">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </span>
+                <span class="text-base font-extrabold tracking-tight text-white">Phish<span class="text-emerald-400">Guard</span></span>
+            </a>
+
+            <nav class="pg-pill-group" aria-label="Primary Modules">
+                <a class="pg-pill" href="/index.html">URL Inspector</a>
+                <a class="pg-pill" href="/host-comparator.html">Host Boundary</a>
+                <a class="pg-pill" href="/policy-calculator.html">Policy Space</a>
+                <a class="pg-pill" href="/ai-password/index.html">Password Generator</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <a href="/profile.html" id="loggedInUser"
+                    class="text-xs font-semibold text-slate-950 bg-emerald-400 px-3 py-1.5 rounded-full no-underline transition">
+                    👤 Profile
+                </a>
+                <button id="logoutBtn" type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/25 border border-red-500/30 text-red-300 transition">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-10 space-y-8">
+        <header class="text-center">
+            <h1 class="text-4xl font-extrabold text-white mb-2">Account <span class="text-emerald-400">Profile</span></h1>
+            <p class="text-slate-400">Update your display name and review your account history.</p>
+        </header>
+
+        <!-- Update Name Card -->
+        <section class="glass-card p-6 md:p-8 rounded-2xl">
+            <h2 class="text-lg font-bold text-white mb-4">Profile Details</h2>
+
+            <form id="profileForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="profileName" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Display Name</label>
+                        <input id="profileName" type="text" minlength="2" maxlength="60" required
+                            class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="profileEmail" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Email Address</label>
+                        <input id="profileEmail" type="email" disabled
+                            class="w-full px-4 py-3 bg-[#090d12]/60 border border-[#1e2d29] rounded-xl text-slate-400 text-sm cursor-not-allowed">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                    <button type="submit" id="saveNameBtn"
+                        class="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition">
+                        Update Name
+                    </button>
+                    <span id="profileStatus" class="text-sm"></span>
+                </div>
+            </form>
+        </section>
+
+        <!-- Change Password Card -->
+        <section class="glass-card p-6 md:p-8 rounded-2xl">
+            <h2 class="text-lg font-bold text-white mb-4">Change Password</h2>
+
+            <form id="changePwdForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="currentPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Current Password</label>
+                        <input id="currentPassword" type="password" required
+                            class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="newPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">New Password</label>
+                        <input id="newPassword" type="password" minlength="8" required placeholder="Min. 8 characters"
+                            class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="confirmNewPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Confirm New Password</label>
+                        <input id="confirmNewPassword" type="password" minlength="8" required placeholder="Repeat new password"
+                            class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                    <button type="submit" id="changePwdBtn"
+                        class="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition">
+                        Update Password
+                    </button>
+                    <span id="pwdChangeStatus" class="text-sm"></span>
+                </div>
+            </form>
+        </section>
+
+        <!-- Login History Card -->
+        <section class="glass-card p-6 md:p-8 rounded-2xl">
+            <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Login History</h2>
+                    <p class="text-xs text-slate-400">Your 10 most recent sign-in attempts.</p>
+                </div>
+                <a href="/request-history.html"
+                    class="px-4 py-2 bg-[#090d12] hover:bg-slate-800 border border-[#1e2d29] rounded-xl text-xs font-semibold text-emerald-300 no-underline transition">
+                    Request Password History PDF
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs uppercase text-slate-400 border-b border-[#1e2d29]">
+                        <tr>
+                            <th class="py-2.5 pr-4">Time (UTC)</th>
+                            <th class="py-2.5 pr-4">IP Address</th>
+                            <th class="py-2.5">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody" class="divide-y divide-[#1e2d29] font-mono text-xs">
+                        <tr>
+                            <td colspan="3" class="py-4 text-slate-400">Loading history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const profileName = document.getElementById('profileName');
+        const profileEmail = document.getElementById('profileEmail');
+        const profileStatus = document.getElementById('profileStatus');
+        const loggedInUser = document.getElementById('loggedInUser');
+        const historyBody = document.getElementById('historyBody');
+
+        async function loadProfile() {
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+                if (!data.success) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                profileName.value = data.user.username || '';
+                profileEmail.value = data.user.email || '';
+                loggedInUser.textContent = '👤 ' + data.user.username;
+            } catch {
+                profileStatus.textContent = 'Could not load profile.';
+                profileStatus.className = 'text-sm text-red-400';
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const res = await fetch('/api/login-history');
+                const data = await res.json();
+                historyBody.replaceChildren();
+                if (!data.success || !data.history || data.history.length === 0) {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 3;
+                    td.className = 'py-4 text-slate-400';
+                    td.textContent = 'No login history recorded yet.';
+                    tr.appendChild(td);
+                    historyBody.appendChild(tr);
+                    return;
+                }
+                for (const row of data.history) {
+                    const tr = document.createElement('tr');
+                    const tdTime = document.createElement('td');
+                    tdTime.className = 'py-2.5 pr-4 text-slate-300';
+                    tdTime.textContent = row.login_time || '';
+
+                    const tdIp = document.createElement('td');
+                    tdIp.className = 'py-2.5 pr-4 text-slate-400';
+                    tdIp.textContent = row.ip_address || '-';
+
+                    const tdStatus = document.createElement('td');
+                    tdStatus.className = 'py-2.5';
+                    const badge = document.createElement('span');
+                    badge.className = row.success
+                        ? 'px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        : 'px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-300 border border-red-500/30';
+                    badge.textContent = row.success ? 'Success' : 'Failed';
+                    tdStatus.appendChild(badge);
+
+                    tr.append(tdTime, tdIp, tdStatus);
+                    historyBody.appendChild(tr);
+                }
+            } catch {
+                historyBody.textContent = '';
+            }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            profileStatus.textContent = 'Updating...';
+            profileStatus.className = 'text-sm text-slate-400';
+
+            try {
+                const res = await fetch('/api/profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: profileName.value.trim() }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    profileStatus.textContent = 'Name updated!';
+                    profileStatus.className = 'text-sm text-emerald-400 font-semibold';
+                    loggedInUser.textContent = '👤 ' + data.user.username;
+                } else {
+                    profileStatus.textContent = data.message || 'Update failed.';
+                    profileStatus.className = 'text-sm text-red-400';
+                }
+            } catch {
+                profileStatus.textContent = 'Server error. Please try again.';
+                profileStatus.className = 'text-sm text-red-400';
+            }
+        });
+
+        document.getElementById('changePwdForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            const statusEl = document.getElementById('pwdChangeStatus');
+
+            if (newPassword !== confirmNewPassword) {
+                statusEl.textContent = 'New passwords do not match.';
+                statusEl.className = 'text-sm text-red-400';
+                return;
+            }
+            if (newPassword.length < 8) {
+                statusEl.textContent = 'New password must be at least 8 characters.';
+                statusEl.className = 'text-sm text-red-400';
+                return;
+            }
+
+            statusEl.textContent = 'Updating...';
+            statusEl.className = 'text-sm text-slate-400';
+            try {
+                const res = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentPassword, newPassword }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    statusEl.textContent = 'Password updated in database!';
+                    statusEl.className = 'text-sm text-emerald-400 font-semibold';
+                    e.target.reset();
+                } else {
+                    statusEl.textContent = data.message || 'Password update failed.';
+                    statusEl.className = 'text-sm text-red-400';
+                }
+            } catch {
+                statusEl.textContent = 'Server error. Please try again.';
+                statusEl.className = 'text-sm text-red-400';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try { await fetch('/api/logout', { method: 'POST' }); } catch {}
+            window.location.href = '/login.html';
+        });
+
+        loadProfile();
+        loadHistory();
+    </script>
+</body>
+
+</html>

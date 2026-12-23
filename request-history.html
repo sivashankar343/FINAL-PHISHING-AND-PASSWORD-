@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Password History - PhishGuard</title>
+    <meta name="description" content="Request your saved password history via email as a PDF">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --purple: #10b981;
+            --purple-dark: #059669;
+            --blue: #059669;
+            --pink: #34d399;
+            --green: #10b981;
+            --glass-bg: #111820;
+            --glass-border: #1e2d29;
+            --input-bg: #090d12;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #090d12;
+            font-family: 'Inter', sans-serif;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .blob { display: none; }
+
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.18;
+            animation: blobMove 8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            background: #8b5cf6;
+            top: -100px;
+            left: -100px;
+        }
+
+        .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+            bottom: -80px;
+            right: -80px;
+            animation-delay: 2s;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: #ec4899;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 4s;
+        }
+
+        @keyframes blobMove {
+            0% {
+                transform: scale(1) translate(0, 0);
+            }
+
+            100% {
+                transform: scale(1.15) translate(30px, -30px);
+            }
+        }
+
+        /* Nav */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 1.5rem;
+            background: rgba(9, 13, 18, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #1e2d29;
+        }
+
+        .nav-brand {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #10b981;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 0.35rem 0.9rem;
+            background: #0d131a;
+            border: 1px solid #1e2d29;
+            border-radius: 8px;
+            color: #6ee7b7;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 480px;
+            margin-top: 60px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--purple), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.3rem;
+        }
+
+        .info-box {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 12px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.65);
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #c4b5fd;
+        }
+
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: rgba(255, 255, 255, 0.35);
+            pointer-events: none;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea {
+            padding-left: 1rem;
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, var(--purple-dark), var(--blue));
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.45);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .alert {
+            display: none;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+        }
+
+        .steps {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .step {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 0.7rem 0.6rem;
+            text-align: center;
+        }
+
+        .step-num {
+            font-size: 1.2rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .step-text {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .warning-box {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 10px;
+            padding: 0.7rem 0.9rem;
+            margin-top: 1rem;
+            font-size: 0.78rem;
+            color: rgba(251, 191, 36, 0.9);
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <!-- Nav -->
+    <div class="nav">
+        <span class="nav-brand">📋 Password History</span>
+        <div class="nav-links">
+            <a class="nav-link" href="/AI%20password/index.html">🔑 Generator</a>
+            <a class="nav-link" href="/index.html">🛡️ PhishGuard</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="logo">
+            <div class="logo-icon">📧</div>
+            <h1>Request Password History</h1>
+            <p>Get all your saved passwords emailed as a PDF</p>
+        </div>
+
+        <!-- How it works -->
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1️⃣</div>
+                <div class="step-text">Enter your email</div>
+            </div>
+            <div class="step">
+                <div class="step-num">2️⃣</div>
+                <div class="step-text">Give a reason</div>
+            </div>
+            <div class="step">
+                <div class="step-num">3️⃣</div>
+                <div class="step-text">Receive PDF</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            Enter the <strong>same email</strong> you used when generating passwords. We'll send a PDF of all your saved
+            passwords to that address.
+        </div>
+
+        <div id="alertBox" class="alert"></div>
+
+        <form id="requestForm" novalidate>
+            <div class="form-group">
+                <label for="email">Your Email Address</label>
+                <div class="input-wrap">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                    </svg>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Reason for Request</label>
+                <textarea id="reason"
+                    placeholder="e.g. I switched to a new device and need to access my saved passwords..."
+                    required></textarea>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                <div class="spinner" id="spinner"></div>
+                <span id="btnText">📨 Send My Password History</span>
+            </button>
+            <a href="/api/request-history/pdf" class="btn" style="margin-top:0.6rem;background:#0d131a;border:1px solid #1e2d29;color:#6ee7b7;text-decoration:none;">
+                📄 Download Password History PDF
+            </a>
+        </form>
+
+        <div class="warning-box">
+            ⚠️ <span>For your security, delete the email after saving the PDF. Never share your passwords with
+                anyone.</span>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('requestForm');
+        const alertBox = document.getElementById('alertBox');
+        const submitBtn = document.getElementById('submitBtn');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+
+        // Pre-fill email from localStorage if available
+        const savedEmail = localStorage.getItem('pg_user_email');
+        if (savedEmail) document.getElementById('email').value = savedEmail;
+
+        function showAlert(msg, type = 'error') {
+            alertBox.textContent = msg;
+            alertBox.className = 'alert alert-' + type;
+            alertBox.style.display = 'block';
+        }
+
+        function setLoading(on) {
+            submitBtn.disabled = on;
+            spinner.style.display = on ? 'block' : 'none';
+            btnText.textContent = on ? 'Sending...' : '📨 Send My Password History';
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            alertBox.style.display = 'none';
+
+            const email = document.getElementById('email').value.trim();
+            const reason = document.getElementById('reason').value.trim();
+
+            if (!email || !reason) { showAlert('Please fill in all fields.'); return; }
+            if (!email.includes('@')) { showAlert('Please enter a valid email address.'); return; }
+            if (reason.length < 10) { showAlert('Please provide a more detailed reason (at least 10 characters).'); return; }
+
+            setLoading(true);
+            try {
+                const res = await fetch('/api/request-history', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, reason })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showAlert('✅ ' + data.message, 'success');
+                    form.reset();
+                    if (savedEmail) document.getElementById('email').value = savedEmail;
+                } else {
+                    showAlert(data.message || 'Something went wrong. Please try again.');
+                }
+            } catch (err) {
+                showAlert('Connection error. Make sure the server is running.');
+            }
+            setLoading(false);
+        });
+    </script>
+</body>
+
+</html>

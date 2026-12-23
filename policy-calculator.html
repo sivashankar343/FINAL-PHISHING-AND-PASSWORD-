@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exact Policy-Space Calculator - PhishGuard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="min-h-screen font-['Inter'] text-slate-100 antialiased">
+
+    <header class="pg-nav">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <a href="/index.html" class="flex items-center gap-2.5 no-underline">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </span>
+                <span class="text-base font-extrabold tracking-tight text-white">Phish<span class="text-emerald-400">Guard</span></span>
+            </a>
+            <nav class="pg-pill-group">
+                <a class="pg-pill" href="/index.html">URL Inspector</a>
+                <a class="pg-pill" href="/host-comparator.html">Host Boundary</a>
+                <a class="pg-pill active" href="/policy-calculator.html">Policy Space</a>
+                <a class="pg-pill" href="/ai-password/index.html">Password Generator</a>
+            </nav>
+            <div class="flex items-center gap-2.5">
+                <a href="/profile.html" id="loggedInUser" title="Open Profile & History"
+                    class="text-xs font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 px-3 py-1.5 rounded-full no-underline transition">
+                    👤 Profile
+                </a>
+                <button onclick="logout()" type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/25 border border-red-500/30 text-red-300 transition">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-10">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-white mb-2">Password Policy <span class="text-emerald-400">Calculator</span></h1>
+            <p class="text-slate-400">Calculate how many valid passwords a password rule allows.</p>
+        </header>
+
+        <div class="glass-card p-6 md:p-8 rounded-2xl mb-8">
+            <form id="policyForm" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="minLen" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Min Length</label>
+                        <input id="minLen" type="number" min="1" max="256" value="8" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="maxLen" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Max Length</label>
+                        <input id="maxLen" type="number" min="1" max="256" value="12" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label for="symSize" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Symbol Count</label>
+                        <input id="symSize" type="number" min="1" max="100" value="32" class="w-full px-4 py-3 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Allowed Characters</div>
+                        <div class="grid grid-cols-2 gap-2 text-sm text-slate-200">
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="enU" checked class="accent-emerald-500"> Uppercase (26)</label>
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="enL" checked class="accent-emerald-500"> Lowercase (26)</label>
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="enN" checked class="accent-emerald-500"> Numbers (10)</label>
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="enS" checked class="accent-emerald-500"> Symbols</label>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Required Characters</div>
+                        <div class="grid grid-cols-2 gap-2 text-sm text-slate-200">
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqU" checked class="accent-emerald-500"> Require Upper</label>
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqL" checked class="accent-emerald-500"> Require Lower</label>
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqN" checked class="accent-emerald-500"> Require Number</label>
+                            <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg"><input type="checkbox" id="reqS" class="accent-emerald-500"> Require Symbol</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 transition">
+                    Calculate Policy Space
+                </button>
+            </form>
+            <div id="policyErr" class="hidden mt-4 p-3 rounded-xl bg-red-500/15 border border-red-500/35 text-red-300 text-sm"></div>
+        </div>
+
+        <div id="policyResults" class="glass-card p-6 md:p-8 rounded-2xl hidden">
+            <div id="policyNote" class="text-slate-200 font-medium mb-2"></div>
+            <div id="policyDist" class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-2 mb-6"></div>
+            <div id="policyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="text-xs uppercase text-slate-400 border-b border-[#1e2d29]">
+                        <tr>
+                            <th class="py-2 pr-4">Length</th>
+                            <th class="py-2 pr-4">Valid Space |S_L|</th>
+                            <th class="py-2 pr-4">Unconstrained N^L</th>
+                            <th class="py-2">Entropy (bits)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="policyBody" class="divide-y divide-[#1e2d29] font-mono text-emerald-300"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        (async () => {
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+                if (!data.success) window.location.href = '/login.html';
+                else document.getElementById('loggedInUser').textContent = '👤 ' + data.user.username;
+            } catch {}
+        })();
+        async function logout() {
+            try { await fetch('/api/logout', { method: 'POST' }); } catch {}
+            window.location.href = '/login.html';
+        }
+    </script>
+    <script type="module">
+        import { calculatePolicySpace, formatBigIntScientific } from './src/core/policySpaceCalculator.mjs';
+        const form = document.getElementById('policyForm');
+        const errBox = document.getElementById('policyErr');
+        const results = document.getElementById('policyResults');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            errBox.classList.add('hidden');
+
+            const enabledClasses = [];
+            if (document.getElementById('enU').checked) enabledClasses.push('uppercase');
+            if (document.getElementById('enL').checked) enabledClasses.push('lowercase');
+            if (document.getElementById('enN').checked) enabledClasses.push('numbers');
+            if (document.getElementById('enS').checked) enabledClasses.push('symbols');
+
+            const requiredClasses = [];
+            if (document.getElementById('reqU').checked) requiredClasses.push('uppercase');
+            if (document.getElementById('reqL').checked) requiredClasses.push('lowercase');
+            if (document.getElementById('reqN').checked) requiredClasses.push('numbers');
+            if (document.getElementById('reqS').checked) requiredClasses.push('symbols');
+
+            const res = calculatePolicySpace({
+                minLength: Number(document.getElementById('minLen').value),
+                maxLength: Number(document.getElementById('maxLen').value),
+                enabledClasses,
+                requiredClasses,
+                classSizes: { symbols: Number(document.getElementById('symSize').value) },
+            });
+
+            if (!res.valid) {
+                results.classList.add('hidden');
+                errBox.textContent = res.error;
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            results.classList.remove('hidden');
+            document.getElementById('policyNote').textContent = res.mathematicalNote;
+            document.getElementById('policyDist').textContent = res.securityDistinction;
+
+            const grid = document.getElementById('policyGrid');
+            grid.replaceChildren();
+            const items = [
+                ['Pool Size N', String(res.poolSize)],
+                ['Exact Space (Sci)', res.totalValidSpaceSci],
+                ['Policy Entropy', `${res.entropyBits} bits`],
+                ['Valid Ratio vs N^L', `${res.validRatioPercent}%`],
+            ];
+            for (const [k, v] of items) {
+                const d = document.createElement('div');
+                d.className = 'p-3.5 rounded-xl bg-[#090d12] border border-[#1e2d29]';
+                const l = document.createElement('div');
+                l.className = 'text-[11px] font-semibold uppercase text-slate-400';
+                l.textContent = k;
+                const val = document.createElement('div');
+                val.className = 'text-sm font-mono text-emerald-300 mt-1 break-all';
+                val.textContent = v;
+                d.append(l, val);
+                grid.appendChild(d);
+            }
+
+            const tbody = document.getElementById('policyBody');
+            tbody.replaceChildren();
+            for (const r of res.perLength) {
+                const tr = document.createElement('tr');
+                for (const txt of [
+                    r.impossible ? `${r.length} (impossible)` : String(r.length),
+                    formatBigIntScientific(r.validCount),
+                    formatBigIntScientific(r.unconstrainedCount),
+                    `${r.entropyBits}`,
+                ]) {
+                    const td = document.createElement('td');
+                    td.className = 'py-2 pr-4';
+                    td.textContent = txt;
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            }
+        });
+    </script>
+</body>
+
+</html>

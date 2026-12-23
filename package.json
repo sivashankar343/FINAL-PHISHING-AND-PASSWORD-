@@ -1,0 +1,17 @@
+{
+    "name": "phishguard",
+    "version": "2.0.0",
+    "description": "Exact Policy Spaces and Host-Comparison Boundaries in a Local Security Prototype",
+    "main": "server-node.mjs",
+    "scripts": {
+        "start": "node server-node.mjs",
+        "start:express": "node server.js",
+        "test": "node --test tests/*.test.mjs"
+    },
+    "dependencies": {
+        "bcryptjs": "^2.4.3",
+        "better-sqlite3": "^9.4.3",
+        "express": "^4.18.2",
+        "express-session": "^1.17.3"
+    }
+}

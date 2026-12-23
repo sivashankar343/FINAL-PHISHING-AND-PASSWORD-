@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator - PhishGuard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="min-h-screen font-['Inter'] text-slate-100 antialiased">
+
+    <header class="pg-nav">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <a href="/index.html" class="flex items-center gap-2.5 no-underline">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </span>
+                <span class="text-base font-extrabold tracking-tight text-white">Phish<span class="text-emerald-400">Guard</span></span>
+            </a>
+            <nav class="pg-pill-group">
+                <a class="pg-pill" href="/index.html">URL Inspector</a>
+                <a class="pg-pill" href="/host-comparator.html">Host Boundary</a>
+                <a class="pg-pill" href="/policy-calculator.html">Policy Space</a>
+                <a class="pg-pill active" href="/ai-password/index.html">Password Generator</a>
+            </nav>
+            <div class="flex items-center gap-2.5">
+                <a href="/profile.html" id="loggedInUser" title="Open Profile & History"
+                    class="text-xs font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 px-3 py-1.5 rounded-full no-underline transition">
+                    👤 Profile
+                </a>
+                <button onclick="logout()" type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/25 border border-red-500/30 text-red-300 transition">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-10">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-white mb-2">Password <span class="text-emerald-400">Generator</span></h1>
+            <p class="text-slate-400">Create strong, unique passwords for your accounts.</p>
+        </header>
+
+        <div class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+            <h2 class="text-base font-bold text-white mb-1">Personal Details (Optional)</h2>
+            <p class="text-xs text-slate-400 mb-4">Avoids using your name, birthday, or phone number inside the password.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div>
+                    <label for="platformSelect" class="block text-xs font-semibold uppercase text-slate-400 mb-1.5">App / Platform</label>
+                    <select id="platformSelect" class="input-field">
+                        <option value="">Select App...</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Email">Email</option>
+                        <option value="Facebook">Facebook</option>
+                        <option value="X (Twitter)">X (Twitter)</option>
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="TikTok">TikTok</option>
+                        <option value="Snapchat">Snapchat</option>
+                        <option value="Discord">Discord</option>
+                        <option value="Telegram">Telegram</option>
+                        <option value="Reddit">Reddit</option>
+                        <option value="Netflix">Netflix</option>
+                        <option value="Spotify">Spotify</option>
+                        <option value="Amazon">Amazon</option>
+                        <option value="PayPal">PayPal</option>
+                        <option value="Banking">Banking</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="Work Account">Work Account</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="userName" class="block text-xs font-semibold uppercase text-slate-400 mb-1.5">Name</label>
+                    <input type="text" id="userName" placeholder="Optional" class="input-field">
+                </div>
+                <div>
+                    <label for="userBirthday" class="block text-xs font-semibold uppercase text-slate-400 mb-1.5">Birthday</label>
+                    <input type="date" id="userBirthday" class="input-field">
+                </div>
+                <div>
+                    <label for="userPhone" class="block text-xs font-semibold uppercase text-slate-400 mb-1.5">Phone</label>
+                    <input type="tel" id="userPhone" placeholder="Optional" class="input-field">
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <label for="passwordLength" class="text-sm font-semibold text-slate-300">
+                        Password Length: <span id="lengthValue" class="text-emerald-400 font-bold">16</span>
+                    </label>
+                </div>
+                <input type="range" id="passwordLength" min="8" max="64" value="16" class="w-full accent-emerald-500">
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6 text-sm text-slate-200">
+                <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg cursor-pointer">
+                    <input type="checkbox" id="includeUppercase" checked class="accent-emerald-500"> Uppercase (A-Z)
+                </label>
+                <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg cursor-pointer">
+                    <input type="checkbox" id="includeLowercase" checked class="accent-emerald-500"> Lowercase (a-z)
+                </label>
+                <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg cursor-pointer">
+                    <input type="checkbox" id="includeNumbers" checked class="accent-emerald-500"> Numbers (0-9)
+                </label>
+                <label class="flex items-center gap-2 bg-[#090d12] border border-[#1e2d29] p-2.5 rounded-lg cursor-pointer">
+                    <input type="checkbox" id="includeSymbols" checked class="accent-emerald-500"> Symbols (!@#$)
+                </label>
+            </div>
+
+            <button id="generateBtn" type="button"
+                class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 transition mb-6">
+                Generate Secure Password
+            </button>
+
+            <div id="passwordDisplay" class="hidden border-t border-[#1e2d29] pt-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold text-white">Generated Password <span id="selectedPlatformLabel" class="text-xs font-semibold text-emerald-400 ml-2"></span></h3>
+                    <span id="strengthBadge" class="strength-badge"></span>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 bg-[#090d12] border border-emerald-500/35 rounded-xl p-4 mb-4">
+                    <div id="generatedPassword" class="font-mono text-base text-emerald-300 break-all"></div>
+                    <button id="copyBtn" type="button"
+                        class="px-3.5 py-2 bg-[#111820] hover:bg-slate-800 border border-[#1e2d29] rounded-lg text-xs font-semibold text-emerald-300 shrink-0">
+                        Copy
+                    </button>
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-xs font-semibold text-slate-400 uppercase">Estimated Strength</span>
+                        <span id="strengthText" class="text-xs font-bold text-emerald-300"></span>
+                    </div>
+                    <div class="strength-bar">
+                        <div id="strengthMeter" class="strength-fill"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button id="saveHistoryBtn" type="button"
+                        class="py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-sm font-bold transition">
+                        Save to History
+                    </button>
+                    <button id="downloadBtn" type="button"
+                        class="py-2.5 px-4 bg-[#090d12] hover:bg-slate-800 border border-[#1e2d29] rounded-xl text-sm font-semibold text-slate-200 transition">
+                        Download .txt
+                    </button>
+                    <button id="regenerateBtn" type="button"
+                        class="py-2.5 px-4 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 rounded-xl text-sm font-semibold text-emerald-300 transition">
+                        Regenerate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        (async () => {
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+                if (!data.success) window.location.href = '/login.html';
+                else document.getElementById('loggedInUser').textContent = '👤 ' + data.user.username;
+            } catch {}
+        })();
+        async function logout() {
+            try { await fetch('/api/logout', { method: 'POST' }); } catch {}
+            window.location.href = '/login.html';
+        }
+    </script>
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

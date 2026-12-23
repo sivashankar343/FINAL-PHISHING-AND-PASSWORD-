@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="PhishGuard - Exact Policy Spaces and Host-Comparison Boundaries in a Local Security Prototype">
+    <title>PhishGuard - URL Security Inspector</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="min-h-screen font-['Inter'] text-slate-100 antialiased">
+
+    <!-- Unified Navigation -->
+    <header class="pg-nav">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <a href="/index.html" class="flex items-center gap-2.5 no-underline">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </span>
+                <span class="text-base font-extrabold tracking-tight text-white">Phish<span class="text-emerald-400">Guard</span></span>
+            </a>
+
+            <nav class="pg-pill-group" aria-label="Primary Modules">
+                <a class="pg-pill active" href="/index.html">URL Inspector</a>
+                <a class="pg-pill" href="/host-comparator.html">Host Boundary</a>
+                <a class="pg-pill" href="/policy-calculator.html">Policy Space</a>
+                <a class="pg-pill" href="/ai-password/index.html">Password Generator</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <a href="/profile.html" id="loggedInUser" title="Open Profile & History"
+                    class="text-xs font-semibold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 px-3 py-1.5 rounded-full no-underline transition">
+                    Loading...
+                </a>
+                <button id="logoutBtn" type="button"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/25 border border-red-500/30 text-red-300 transition">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-10">
+
+        <!-- Hero -->
+        <section class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-2">
+                URL Security <span class="text-emerald-400">Inspector</span>
+            </h1>
+            <p class="text-base text-slate-400 max-w-xl mx-auto">
+                Check any website link for suspicious patterns and phishing signs.
+            </p>
+        </section>
+
+        <!-- Input Card -->
+        <section class="glass-card p-6 md:p-8 rounded-2xl mb-8">
+            <div class="flex flex-col md:flex-row gap-3">
+                <div class="relative flex-1">
+                    <svg class="w-5 h-5 text-emerald-400/70 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                    <input type="text" id="urlInput" placeholder="Enter URL to inspect (e.g., https://login.example.com/auth)"
+                        class="w-full pl-12 pr-4 py-3.5 bg-[#090d12] border border-[#1e2d29] rounded-xl text-white placeholder-slate-500 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
+                        autocomplete="off">
+                </div>
+                <div class="flex gap-2">
+                    <button id="analyzeBtn" type="button"
+                        class="px-6 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 whitespace-nowrap">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <span>Inspect URL</span>
+                    </button>
+                    <button id="clearUrlBtn" type="button"
+                        class="px-4 py-3.5 bg-[#0d131a] hover:bg-slate-800 border border-[#1e2d29] text-slate-300 font-medium rounded-xl transition">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Sample Chips -->
+            <div class="mt-4 flex items-center gap-2 flex-wrap">
+                <span class="text-xs text-slate-400 font-medium">Try sample:</span>
+                <button type="button" class="sample-chip" data-sample="http://paypal.com@evil.tk:8443/update.exe">paypal.com@evil.tk</button>
+                <button type="button" class="sample-chip" data-sample="https://xn--pypal-4ve.com/login">xn--pypal-4ve.com</button>
+                <button type="button" class="sample-chip" data-sample="https://www.microsoft.com/en-us">microsoft.com</button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden mt-6">
+                <div class="flex items-center justify-center gap-3 text-sm text-emerald-300 font-medium">
+                    <div class="spinner"></div>
+                    <span>Running structural URL inspection...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="hidden space-y-6">
+            <!-- Summary Card -->
+            <div class="glass-card p-6 md:p-8 rounded-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-4 flex flex-col items-center justify-center">
+                        <div class="relative w-44 h-44">
+                            <svg class="transform -rotate-90 w-44 h-44" viewBox="0 0 192 192">
+                                <circle cx="96" cy="96" r="84" stroke="#1e2d29" stroke-width="12" fill="none" />
+                                <circle id="progressCircle" cx="96" cy="96" r="84" stroke="url(#gradient)"
+                                    stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="527.79"
+                                    stroke-dashoffset="527.79" class="progress-ring" />
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#34d399;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                <span id="riskScore" class="text-4xl font-extrabold text-emerald-400">0</span>
+                                <span class="text-slate-400 text-xs uppercase tracking-wider mt-1">Structural Index</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-8 space-y-3">
+                        <div id="riskBadge" class="inline-block px-4 py-1.5 rounded-full font-bold text-sm"></div>
+                        <h2 id="analyzedUrl" class="text-base md:text-lg font-mono text-white break-all bg-[#090d12] border border-[#1e2d29] rounded-xl px-4 py-2.5"></h2>
+                        <p id="riskDescription" class="text-sm text-slate-300 leading-relaxed"></p>
+                        <p id="verificationNotice" class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2"></p>
+
+                        <div class="pt-2 flex items-center gap-3 flex-wrap">
+                            <button id="sendEmailBtn" type="button"
+                                class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                                <span>Email PDF Report</span>
+                            </button>
+                            <span id="emailStatus" class="text-xs text-slate-400"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Extracted Components & Indicators -->
+            <div class="glass-card p-6 md:p-8 rounded-2xl">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-white">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    Parsed Components &amp; Structural Indicators
+                </h3>
+                <div id="componentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6"></div>
+                <div id="indicatorsList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-14 text-xs text-slate-500">
+            <p>&copy; 2026 PhishGuard &mdash; Exact Policy Spaces &amp; Host-Comparison Boundaries</p>
+        </footer>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+</body>
+
+</html>
